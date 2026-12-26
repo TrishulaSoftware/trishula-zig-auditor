@@ -1,0 +1,44 @@
+name: CI Verify
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: CI Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Pinned Zig 0.13.0 Toolchain
+        run: |
+          curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o zig.tar.xz
+          tar -xf zig.tar.xz
+          sudo mv zig-linux-x86_64-0.13.0 /opt/zig
+          echo "/opt/zig" >> $GITHUB_PATH
+
+      - name: Build Native Zig Auditor (-O ReleaseFast)
+        run: |
+          zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
+          test -x ./trishula_ast_wal_auditor
+
+      - name: Run SQA Contract & Torn-WAL Healing Suite
+        run: |
+          python -m py_compile zig_auditor_cli.py tests/test_auditor.py
+          python tests/test_auditor.py

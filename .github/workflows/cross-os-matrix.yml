@@ -1,0 +1,60 @@
+name: Cross-Platform Matrix (Linux, macOS, Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cross-platform:
+    name: Matrix (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            zig_url: https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz
+            zig_dir: zig-linux-x86_64-0.13.0
+          - os: macos-latest
+            zig_url: https://ziglang.org/download/0.13.0/zig-macos-aarch64-0.13.0.tar.xz
+            zig_dir: zig-macos-aarch64-0.13.0
+          - os: windows-latest
+            zig_url: https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip
+            zig_dir: zig-windows-x86_64-0.13.0
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Download Zig 0.13.0 (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL ${{ matrix.zig_url }} -o zig.tar.xz
+          tar -xf zig.tar.xz
+          echo "$PWD/${{ matrix.zig_dir }}" >> $GITHUB_PATH
+
+      - name: Download Zig 0.13.0 (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "${{ matrix.zig_url }}" -OutFile zig.zip
+          Expand-Archive -Path zig.zip -DestinationPath .
+          "$PWD\${{ matrix.zig_dir }}" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Compile Native Zig Auditor & Run Tests
+        run: |
+          zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
+          python tests/test_auditor.py

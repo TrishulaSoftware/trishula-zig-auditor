@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trishula-zig-auditor"
+version = "1.0.0"
+description = "Zero-egress sub-50ms Zig pre-commit AST invariant scanner, secret detector, and CRC32 Write-Ahead Log (WAL) torn-write healer."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Cliff Finneyfrock"}]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+trishula-zig-auditor = "zig_auditor_cli:main"
+
+[tool.setuptools]
+py-modules = ["zig_auditor_cli"]

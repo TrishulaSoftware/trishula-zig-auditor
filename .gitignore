@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.exe
+*.pdb
+*.o
+*.obj
+trishula_ast_wal_auditor
+.zig-cache/
+zig-out/
+dist/
+build/
+*.egg-info/
+checksums/
+bandit-results.sarif
