@@ -10,7 +10,7 @@ WORKDIR /build
 COPY src/trishula_ast_wal_auditor.zig ./src/trishula_ast_wal_auditor.zig
 RUN /opt/zig-linux-x86_64-0.13.0/zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 
 LABEL org.opencontainers.image.title="Trishula Zig AST & WAL Auditor" \
       org.opencontainers.image.description="Zero-egress sub-50ms Zig pre-commit AST invariant scanner and CRC32 WAL torn-write healer." \
