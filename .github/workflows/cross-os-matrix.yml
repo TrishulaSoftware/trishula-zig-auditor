@@ -56,5 +56,5 @@ jobs:
 
       - name: Compile Native Zig Auditor & Run Tests
         run: |
-          zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
+          zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast -lc
           python tests/test_auditor.py
