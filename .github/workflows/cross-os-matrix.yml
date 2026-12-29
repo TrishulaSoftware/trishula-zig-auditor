@@ -54,11 +54,14 @@ jobs:
           Expand-Archive -Path zig.zip -DestinationPath .
           "$PWD\${{ matrix.zig_dir }}" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Compile Native Zig Auditor & Run Tests
+      - name: Compile Native Zig Auditor (macOS)
+        if: runner.os == 'macOS'
         run: |
-          if [ "${{ runner.os }}" = "macOS" ]; then
-            zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast -lc --sysroot "$(xcrun --show-sdk-path)"
-          else
-            zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
-          fi
+          zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast -lc --sysroot "$(xcrun --show-sdk-path)"
+          python tests/test_auditor.py
+
+      - name: Compile Native Zig Auditor (Linux/Windows)
+        if: runner.os != 'macOS'
+        run: |
+          zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
           python tests/test_auditor.py
