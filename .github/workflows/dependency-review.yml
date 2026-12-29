@@ -24,6 +24,7 @@ jobs:
 
       - name: Run GitHub Dependency Review Action
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: moderate

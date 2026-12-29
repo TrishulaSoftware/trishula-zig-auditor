@@ -54,7 +54,16 @@ jobs:
           Expand-Archive -Path zig.zip -DestinationPath .
           "$PWD\${{ matrix.zig_dir }}" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Compile Native Zig Auditor & Run Tests
+      - name: Compile Native Zig Auditor (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          zig build-obj src/trishula_ast_wal_auditor.zig -O ReleaseFast -target aarch64-macos.14.0 -femit-bin=trishula_ast_wal_auditor.o
+          /usr/bin/cc -mmacosx-version-min=14.0 trishula_ast_wal_auditor.o -o trishula_ast_wal_auditor
+          rm -f trishula_ast_wal_auditor.o
+          python tests/test_auditor.py
+
+      - name: Compile Native Zig Auditor (Linux/Windows)
+        if: runner.os != 'macOS'
         run: |
           zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
           python tests/test_auditor.py
