@@ -24,8 +24,8 @@ jobs:
             zig_url: https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz
             zig_dir: zig-linux-x86_64-0.13.0
           - os: macos-latest
-            zig_url: https://ziglang.org/download/0.14.0/zig-macos-aarch64-0.14.0.tar.xz
-            zig_dir: zig-macos-aarch64-0.14.0
+            zig_url: https://ziglang.org/download/0.13.0/zig-macos-aarch64-0.13.0.tar.xz
+            zig_dir: zig-macos-aarch64-0.13.0
           - os: windows-latest
             zig_url: https://ziglang.org/download/0.13.0/zig-windows-x86_64-0.13.0.zip
             zig_dir: zig-windows-x86_64-0.13.0
@@ -57,7 +57,9 @@ jobs:
       - name: Compile Native Zig Auditor (macOS)
         if: runner.os == 'macOS'
         run: |
-          zig build-exe src/trishula_ast_wal_auditor.zig -O ReleaseFast
+          zig build-obj src/trishula_ast_wal_auditor.zig -O ReleaseFast -target aarch64-macos.14.0 -femit-bin=trishula_ast_wal_auditor.o
+          /usr/bin/cc -mmacosx-version-min=14.0 trishula_ast_wal_auditor.o -o trishula_ast_wal_auditor
+          rm -f trishula_ast_wal_auditor.o
           python tests/test_auditor.py
 
       - name: Compile Native Zig Auditor (Linux/Windows)
